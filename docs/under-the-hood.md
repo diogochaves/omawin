@@ -90,6 +90,20 @@ How Omawin works, what it touches, and why. For using it, see the
   purpose, from a terminal — and it does **not** cover `write_compose`, so Tune
   and Login's Change… ask every time.
 
+## Stop
+
+Stop is `omarchy-windows-vm stop`, with one exception. Omarchy's own launcher
+entry runs `omarchy-windows-vm launch` without `-k`: that launcher waits on
+its RDP window and stops the VM itself when the window closes. Stopping
+underneath it made its `down` ask for the password a second time. So Stop
+first runs `helpers/handover.sh`, which looks in `/proc` for such a launcher
+of this user (argv `bash …/omarchy-windows-vm launch`, no `-k`) with an
+`xfreerdp3` child, and sends that child SIGTERM, only if its start time is
+still the one it read. The launcher then stops the VM: one dialog, its own.
+If that dialog is dismissed, the launcher exits with QEMU still running, and
+the card says the stop was cancelled. With no launcher waiting, Stop runs
+`omarchy-windows-vm stop` as before. A paused VM is unpaused first either way.
+
 ## Pause and Resume
 
 Pause is `docker pause`: a cgroup freeze, so the guest stops using CPU but

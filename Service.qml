@@ -171,7 +171,7 @@ QtObject {
 
   // True while any action process is in flight; every button greys out, so a
   // second press cannot stack a stop on top of a start.
-  readonly property bool busy: launchProc.running || stopProc.running || installProc.running
+  readonly property bool busy: launchProc.running || stopProc.running || handoverProc.running || installProc.running
     || removeProc.running
     || disconnectProc.running
     || pauseProc.running || resumeProc.running
@@ -410,6 +410,16 @@ QtObject {
       || (next.frozen !== previous.frozen && !stopping)
       || (next.installed !== previous.installed)
     if (moved) root.clearDesired()
+    // A handed-over stop whose launcher is gone: QEMU still being there means
+    // the launcher's own dialog was dismissed (see handoverProc).
+    if (root.handoverEnded) {
+      root.handoverEnded = false
+      if (next.pid && root.desired && root.desired.action === "stop") {
+        root.clearDesired()
+        root.notice("Stop cancelled. Windows is still running; press Connect to open its window.", false)
+      }
+    }
+    if (!next.pid) root.handoverPid = 0
     // QEMU appearing means a pending shape has just been consumed, so the
     // "Shape saved" banner has said all it had to say.
     if (next.pid && !previous.pid) root.clearNotice()
@@ -755,7 +765,56 @@ QtObject {
       resumeProc.running = true
       return
     }
-    stopProc.running = true
+    root.stopNow()
+  }
+
+  // The stop itself, on a VM that is not frozen. A launcher from Omarchy's
+  // own entry (`launch` with no -k) may be waiting on its RDP window to stop
+  // the VM when it closes; stopping underneath it would mean its `down` asks
+  // for the password a second time. helpers/handover.sh closes that window
+  // and leaves the stop to the launcher; only when none is waiting does
+  // `omarchy-windows-vm stop` run. Either way the card waits for QEMU to go.
+  function stopNow() {
+    handoverProc.running = true
+  }
+
+  property Process handoverProc: Process {
+    command: ["/usr/bin/timeout", "-k", "2", "10", "/usr/bin/bash", root.helpers + "/handover.sh"]
+    environment: ({ LC_ALL: "C" })
+    stdout: StdioCollector { id: handoverOut; waitForEnd: true }
+    onExited: function (code) {
+      var match = /^handed-over ([0-9]+)$/.exec(root.lastLine(handoverOut.text))
+      if (code === 0 && match) {
+        root.handoverPid = Number(match[1])
+        root.refresh()
+        return
+      }
+      stopProc.running = true
+    }
+  }
+
+  // The launcher the stop was handed to, while it runs. If it exits while
+  // QEMU is still there, its own dialog was dismissed (or its `down` failed):
+  // the VM keeps running, with no window, and the card says so at once
+  // rather than waiting out STOP_TIMEOUT and calling it a failed shutdown.
+  property int handoverPid: 0
+  property bool handoverEnded: false
+
+  property Timer handoverTimer: Timer {
+    interval: 2000
+    repeat: true
+    running: root.handoverPid > 0
+    onTriggered: if (!handoverAliveProc.running) handoverAliveProc.running = true
+  }
+
+  property Process handoverAliveProc: Process {
+    command: ["/usr/bin/test", "-d", "/proc/" + root.handoverPid]
+    onExited: function (code) {
+      if (code === 0) return
+      root.handoverPid = 0
+      root.handoverEnded = true
+      root.refresh()
+    }
   }
 
   property Process stopProc: Process {
@@ -908,7 +967,7 @@ QtObject {
         return
       }
       if (thenStop) {
-        stopProc.running = true
+        root.stopNow()
         return
       }
       if (thenConnect) {

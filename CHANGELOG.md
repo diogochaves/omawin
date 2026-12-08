@@ -12,6 +12,10 @@ chaves.omawin` brings you the latest.
   port forwarding, and when that broke, the window closed with "Network
   disconnect!" in the log. It now tries again up to five times, whether you
   opened it with Start, Connect or Resume.
+- **Stop asks for your password once, not twice, when Windows was opened
+  from Omarchy's menu.** That launcher stops the VM itself when its window
+  closes, so Stop now closes the window and lets it, instead of stopping the
+  VM underneath it and getting a second prompt from it.
 
 ### Changed
 
