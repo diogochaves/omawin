@@ -452,6 +452,9 @@ QtObject {
   property double usageAt: 0
   property int usagePid: 0
   property string cpuText: ""
+  // The network the same way, "↓1.2M ↑48K", and in words for a screen reader.
+  property string netText: ""
+  property string netSpoken: ""
 
   function readUsage(pid) {
     if (usageProc.running) return
@@ -469,8 +472,11 @@ QtObject {
       if (code !== 0) return
       var next = State.parseUsage(root.lastLine(usageOut.text))
       var now = Date.now()
-      root.cpuText = usageProc.forPid > 0 && usageProc.forPid === root.usagePid
+      var same = usageProc.forPid > 0 && usageProc.forPid === root.usagePid
+      root.cpuText = same
         ? State.cpuText(root.usage.cpu, next.cpu, now - root.usageAt, root.sample.cores) : ""
+      root.netText = same ? State.netText(root.usage, next, now - root.usageAt) : ""
+      root.netSpoken = same ? State.netSpoken(root.usage, next, now - root.usageAt) : ""
       root.usage = next
       root.usageAt = now
       root.usagePid = usageProc.forPid

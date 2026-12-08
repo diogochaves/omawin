@@ -5,6 +5,12 @@ chaves.omawin` brings you the latest.
 
 ## Unreleased
 
+### Added
+
+- **The running card shows how fast Windows is using the network:** Net,
+  beside CPU, says how much it is downloading and uploading each second
+  (`↓1.2M ↑48K`). Like CPU, it is only measured while the card is open.
+
 ### Fixed
 
 - **The Windows window reconnects when the connection drops,** instead of

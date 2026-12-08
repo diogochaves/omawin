@@ -2,11 +2,15 @@
 # What the VM is using, for the card. Prints ONE line; every key is always
 # present, empty when it cannot be read:
 #
-#   cpu=8123456789 used=24696061952
+#   cpu=8123456789 used=24696061952 rx=967839199 tx=11101446
 #
 #   cpu   usage_usec from the cpu.stat of the QEMU's container cgroup: CPU
 #         time used since the container started, in microseconds. One reading says nothing; the
 #         card turns two of them into a percentage.
+#   rx tx bytes received and sent on eth0 in the QEMU's network namespace
+#         (/proc/PID/net/dev, readable as this user): the container's uplink,
+#         so what Windows downloaded and uploaded. Like cpu, a counter: the
+#         card turns two readings into a rate.
 #   used  what ~/.windows/data.img really occupies on disk, in bytes. The image
 #         is sparse: its apparent size is the DISK_SIZE (vm-state.sh's disk=),
 #         this is how much of it Windows has written.
@@ -42,7 +46,7 @@ pid=${1-}
   exit 2
 }
 
-cpu= used=
+cpu= used= rx= tx=
 if [[ -n $pid ]]; then
   # The same cgroup line vm-state.sh reads. Only a docker scope, and no `..`
   # that could walk the path out of the cgroup tree.
@@ -53,9 +57,18 @@ if [[ -n $pid ]]; then
     while read -r key value _; do
       if [[ $key == usage_usec ]]; then cpu=$value; break; fi
     done 2>/dev/null <"$sys_root/fs/cgroup$cgpath/cpu.stat"
+    # "  eth0: rx_bytes packets … (8 receive columns) tx_bytes …". A large
+    # count can run into the colon, so the colon becomes a space first.
+    while IFS= read -r line; do
+      line=${line/:/ }
+      read -r iface rbytes _ _ _ _ _ _ _ tbytes _ <<<"$line"
+      if [[ $iface == eth0 ]]; then rx=$rbytes tx=$tbytes; break; fi
+    done 2>/dev/null <"$proc_root/$pid/net/dev"
   fi
 fi
 [[ $cpu =~ ^[0-9]{1,19}$ ]] || cpu=
+[[ $rx =~ ^[0-9]{1,19}$ ]] || rx=
+[[ $tx =~ ^[0-9]{1,19}$ ]] || tx=
 
 # %b blocks of %B bytes each: what the file occupies, holes not counted.
 if blocks=$(/usr/bin/stat -Lc '%b %B' -- "$data_image" 2>/dev/null); then
@@ -64,4 +77,4 @@ if blocks=$(/usr/bin/stat -Lc '%b %B' -- "$data_image" 2>/dev/null); then
     used=$((10#$count * 10#$size))
 fi
 
-printf 'cpu=%s used=%s\n' "$cpu" "$used"
+printf 'cpu=%s used=%s rx=%s tx=%s\n' "$cpu" "$used" "$rx" "$tx"

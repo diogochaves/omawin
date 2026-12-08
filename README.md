@@ -102,7 +102,8 @@ o.bind("SUPER + ALT + W", "Windows VM", "omarchy-shell chaves.omawin primary")
   breathing and turns yellow, and the card says what may be blocking it.
 - **Ready**: Connect opens the Windows window, signed in, with no password
   prompt. Pause, Stop,
-  Shared folder. CPU shows how busy Windows is right now. A second after
+  Shared folder. CPU shows how busy Windows is right now, and Net how fast
+  it is downloading and uploading. A second after
   the window opens, Omawin makes sure Windows has taken its size; if it
   already had, the screen blinks once.
 - **Paused**: frozen in memory, using no CPU but still holding all of its

@@ -583,10 +583,10 @@ test('the RAM warning follows dockur\'s own check at start', () => {
 
 test('the usage line and what the card makes of it', () => {
   assert.deepEqual(State.parseUsage('cpu=8123456789 used=24696061952'),
-    { cpu: 8123456789, used: 24696061952 })
-  assert.deepEqual(State.parseUsage('cpu= used='), { cpu: 0, used: 0 })
-  assert.deepEqual(State.parseUsage('cpu=x used=12 mem=5'), { cpu: 0, used: 12 })
-  assert.deepEqual(State.parseUsage(undefined), { cpu: 0, used: 0 })
+    { cpu: 8123456789, used: 24696061952, rx: 0, tx: 0 })
+  assert.deepEqual(State.parseUsage('cpu= used='), { cpu: 0, used: 0, rx: 0, tx: 0 })
+  assert.deepEqual(State.parseUsage('cpu=x used=12 mem=5'), { cpu: 0, used: 12, rx: 0, tx: 0 })
+  assert.deepEqual(State.parseUsage(undefined), { cpu: 0, used: 0, rx: 0, tx: 0 })
 
   // 4 cores, 5 s apart: 7 s of CPU time is 35% of the 20 s they had.
   assert.equal(State.cpuText(1e9, 1e9 + 7e6, 5000, 4), '35%')
@@ -712,4 +712,29 @@ test('themeYellow reads the theme palette, and nothing else', () => {
   assert.equal(State.themeYellow('yellow = "gold"\n'), '')
   assert.equal(State.themeYellow('# yellow = "#f6d58c"\n'), '')
   assert.equal(State.themeYellow(''), '')
+})
+
+test('netText turns two eth0 readings into rates down and up', () => {
+  const before = { rx: 1e9, tx: 5e6 }
+  // 2.5 s apart: 3 MiB down (1.2M/s), 120 KiB up (48K/s).
+  const after = { rx: 1e9 + 3 * 1048576, tx: 5e6 + 120 * 1024 }
+  assert.equal(State.netText(before, after, 2500), '↓1.2M ↑48K')
+  assert.equal(State.netSpoken(before, after, 2500), 'down 1.2 megabytes a second, up 48 kilobytes a second')
+  assert.equal(State.netText(before, before, 2500), '↓0K ↑0K', 'idle')
+  assert.equal(State.netText({ rx: 0, tx: 0 }, after, 2500), '', 'no first reading yet')
+  assert.equal(State.netText(after, before, 2500), '', 'a counter went backwards: a new container')
+  assert.equal(State.netText(before, after, 0), '')
+})
+
+test('shortRate keeps a rate to a few characters', () => {
+  assert.equal(State.shortRate(500), '0K')
+  assert.equal(State.shortRate(48 * 1024), '48K')
+  assert.equal(State.shortRate(1023 * 1024), '1023K')
+  assert.equal(State.shortRate(15 * 1048576), '15M')
+  assert.equal(State.shortRate(1.1 * 1073741824), '1.1G')
+})
+
+test('parseUsage reads the network counters too', () => {
+  assert.deepEqual(State.parseUsage('cpu=1 used=2 rx=3 tx=4'), { cpu: 1, used: 2, rx: 3, tx: 4 })
+  assert.deepEqual(State.parseUsage('cpu= used=2 rx= tx='), { cpu: 0, used: 2, rx: 0, tx: 0 })
 })

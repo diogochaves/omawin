@@ -1093,6 +1093,15 @@ Panel {
               value: "~/Windows"
               dimValue: true
             }
+            // Down and up, from eth0's counters, like CPU only while the
+            // card is open; "—" until two readings are in.
+            InfoPair {
+              visible: root.vmState === "ready"
+              label: "Net"
+              value: service.netText !== "" ? service.netText : "—"
+              dimValue: service.netText === ""
+              Accessible.name: service.netSpoken !== "" ? "Network, " + service.netSpoken : "Network unknown"
+            }
           }
         }
 

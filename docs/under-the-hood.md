@@ -21,7 +21,9 @@ How Omawin works, what it touches, and why. For using it, see the
   Reveal, Copy or Save asks, `nproc`, `MemTotal`, `df` of `~/.windows`.
   While the card is open: `MemAvailable` on a stopped VM (for the RAM
   warning), and through `helpers/usage.sh` the container cgroup's `cpu.stat`
-  and the blocks `data.img` occupies (`stat -c '%b %B'`) for CPU and "used".
+  and the blocks `data.img` occupies (`stat -c '%b %B'`) for CPU and "used",
+  and `eth0`'s byte counters in the QEMU's `/proc/<pid>/net/dev` (the
+  container's network namespace) for Net.
   No memory reading: from outside, Windows always holds all of its RAM. Also
   `timedatectl show -p Timezone`, `~/.local/state/omawin/49-omawin.rules`
   — the copy `setup` leaves behind, which is how the Settings switch knows —
