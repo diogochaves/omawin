@@ -5,8 +5,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 files=()
+shebang='^#!.*[/[:space:]](ba)?sh([[:space:]]|$)'
 while IFS= read -r -d '' f; do
-  if [[ $f == *.sh ]] || head -n1 -- "$f" | grep -Eq '^#!.*\b(ba)?sh\b'; then
+  first=""
+  IFS= read -r first <"$f" 2>/dev/null || true
+  if [[ $f == *.sh || $first =~ $shebang ]]; then
     files+=("$f")
   fi
 done < <(git ls-files -z)
