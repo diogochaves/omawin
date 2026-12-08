@@ -10,6 +10,9 @@ chaves.omawin` brings you the latest.
 - **The running card shows how fast Windows is using the network:** Net,
   beside CPU, says how much it is downloading and uploading each second
   (`↓1.2M ↑48K`). Like CPU, it is only measured while the card is open.
+- **Settings › Hide when stopped** takes the glyph out of the bar while
+  Windows is off, and brings it back as soon as Windows runs. Your key still
+  starts it, so the switch waits until a key binding is set.
 - **Restart on the running card** shuts Windows down and starts it again in
   one press. Without Passwordless actions it asks for your password twice,
   once for each.

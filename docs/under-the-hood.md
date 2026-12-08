@@ -75,6 +75,11 @@ How Omawin works, what it touches, and why. For using it, see the
   data, and no password is ever an argument — `/proc/<pid>/cmdline` is
   world-readable, so the password goes in on stdin or not at all.
 - **Writes**: `$XDG_STATE_HOME/omawin/state.json` (see [Cache](#cache)),
+  `$XDG_STATE_HOME/omawin/settings.json` (`{"hideWhenStopped": true}`, the
+  one setting the card keeps itself; Settings › Hide when stopped writes it,
+  and while it is on and a key is bound, the glyph's `visible` is false on a
+  stopped VM with the card closed, and `bindings.lua` is read again every
+  minute so a removed key brings the glyph back),
   `~/.config/windows/credentials` when you save a new login (rewritten
   atomically, 0600, exactly as `omarchy-windows-vm` writes it),
   `<name>.bak-<date>` beside the VM's real folder (`~/.windows.bak-<date>`,

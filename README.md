@@ -65,7 +65,8 @@ starts a fresh one.
 
 Two things of Omawin's can stay behind:
 
-- `~/.local/state/omawin/`, the card's memory of the last run:
+- `~/.local/state/omawin/`, the card's memory of the last run and its
+  settings:
   `rm -r ~/.local/state/omawin`.
 - The polkit rule, only if you turned on Passwordless actions. Turn it off in
   Settings **before** removing the plugin, or afterwards run
@@ -126,8 +127,11 @@ o.bind("SUPER + ALT + W", "Windows VM", "omarchy-shell chaves.omawin primary")
   after 30 s. Changed the password inside Windows, or want to log in as
   another account? **Change…** opens the fields in place, so Connect keeps working.
 - **Settings** (the gear) is a list: Tune, Login, Backups, Clean shutdown,
-  Passwordless actions, Key binding and Remove VM…, each with its current
-  value and a line on what it does. **Passwordless actions** is a polkit rule
+  Passwordless actions, Key binding, Hide when stopped and Remove VM…, each
+  with its current value and a line on what it does. **Hide when stopped**
+  takes the glyph out of the bar while Windows is off; your key still starts
+  it, and the glyph is back as soon as it runs. It needs a key binding, the
+  one way in while the glyph is gone. **Passwordless actions** is a polkit rule
   that lets Start, Stop, Pause and Resume run without a dialog, for you only.
   It opens a terminal, shows you the rule and asks before writing it.
 - **Clean shutdown** (in Settings) makes a reboot or power-off wait for

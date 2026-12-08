@@ -220,6 +220,49 @@ QtObject {
     (Quickshell.env("XDG_STATE_HOME") || (root.home + "/.local/state")) + "/omawin"
   readonly property string cachePath: root.stateDir + "/state.json"
 
+  // ------------------------------------------------------------ the settings
+  // Choices the user made on the card, not a cache: {hideWhenStopped}. Beside
+  // state.json, in its own file, so deleting the cache never undoes them.
+  readonly property string settingsPath: root.stateDir + "/settings.json"
+  property bool hideWhenStopped: false
+  property bool settingsLoaded: false
+
+  property FileView settingsFile: FileView {
+    path: root.settingsPath
+    watchChanges: false
+    atomicWrites: true
+    printErrors: false
+    onLoaded: {
+      var parsed = null
+      var source = String(text())
+      if (source.length <= 4096) {
+        try { parsed = JSON.parse(source) } catch (error) { parsed = null }
+      }
+      root.hideWhenStopped = !!(parsed && parsed.hideWhenStopped === true)
+      root.settingsLoaded = true
+    }
+    onLoadFailed: root.settingsLoaded = true
+  }
+
+  function setHideWhenStopped(on) {
+    root.hideWhenStopped = !!on
+    if (!mkdirProc.running) mkdirProc.running = true
+    root.settingsFile.setText(JSON.stringify({ hideWhenStopped: root.hideWhenStopped }, null, 2) + "\n")
+  }
+
+  // The glyph steps out of the bar: see State.barHidden.
+  readonly property bool barHidden: State.barHidden(root.hideWhenStopped, root.state, root.keyText, root.panelOpen)
+
+  // While the glyph is out of the bar, the key is the only way in, so a key
+  // removed from bindings.lua must bring the glyph back: read it again now
+  // and then. (With the glyph showing, opening the card reads it.)
+  property Timer keyRecheckTimer: Timer {
+    interval: 60000
+    repeat: true
+    running: root.barHidden
+    onTriggered: root.readKey()
+  }
+
   property var cached: null
   // Nothing is written before the file on disk has been read (or found
   // missing), or a shell restart would overwrite a good cache with an empty

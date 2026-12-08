@@ -35,6 +35,9 @@ Panel {
   // manageIpc: false so this panel can own the single IpcHandler the target
   // permits — needed for status() and the fail() debug method below.
   manageIpc: false
+  // Settings › Hide when stopped: out of the bar while Windows is plainly
+  // off, as the shell's own update widget steps out with nothing to show.
+  visible: !service.barHidden
 
   Service {
     id: service
@@ -1909,6 +1912,19 @@ Panel {
             onActivated: root.openFace("key")
           }
 
+          // A plain on/off, so a switch on the row itself: there is no more
+          // to say than the tip. Without a key there would be no way back in
+          // to a hidden glyph, so the switch waits for one.
+          SwitchRow {
+            title: "Hide when stopped"
+            tip: service.keyText !== ""
+              ? "The glyph leaves the bar while Windows is off. " + service.keyText.replace(/ \+ /g, " ") + " still starts it."
+              : "Set a key binding first: with the glyph gone, the key is how you start Windows."
+            checked: service.hideWhenStopped
+            allowed: service.keyText !== "" || service.hideWhenStopped
+            onToggled: service.setHideWhenStopped(!service.hideWhenStopped)
+          }
+
           // The way to Remove: last on the rarest face, three deliberate steps
           // from the card (the gear, this row, the switch on the face it
           // opens), and never beside Start. Only for a VM that exists.
@@ -3094,6 +3110,81 @@ Panel {
       enabled: settingsRow.allowed
       cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
       onClicked: settingsRow.activated()
+    }
+  }
+
+  // A Settings row whose value is a switch: the title, the tip under it, and
+  // the switch at the right. The whole row toggles, like the switch.
+  component SwitchRow: Item {
+    id: switchRow
+    property string title: ""
+    property string tip: ""
+    property bool checked: false
+    property bool allowed: true
+    signal toggled()
+
+    width: parent.width
+    implicitHeight: switchText.implicitHeight + Style.space(10)
+    opacity: allowed ? 1.0 : 0.45
+
+    Rectangle {
+      anchors.fill: parent
+      anchors.leftMargin: -Style.space(6)
+      anchors.rightMargin: -Style.space(6)
+      radius: Style.cornerRadius
+      color: switchArea.containsMouse && switchRow.allowed
+        ? Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.07) : "transparent"
+    }
+
+    Column {
+      id: switchText
+      anchors.left: parent.left
+      anchors.right: rowSwitch.left
+      anchors.rightMargin: Style.space(10)
+      anchors.verticalCenter: parent.verticalCenter
+      spacing: Style.space(2)
+
+      InfoValue {
+        text: switchRow.title
+        color: root.fg
+      }
+
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        wrapMode: Text.WordWrap
+        color: root.dim
+        font.family: root.family
+        font.pixelSize: Style.font.caption
+        text: switchRow.tip
+      }
+    }
+
+    MouseArea {
+      id: switchArea
+      anchors.fill: parent
+      hoverEnabled: true
+      enabled: switchRow.allowed
+      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+      onClicked: switchRow.toggled()
+    }
+
+    ToggleSwitch {
+      id: rowSwitch
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      checked: switchRow.checked
+      interactive: switchRow.allowed
+      foreground: root.fg
+      onToggled: switchRow.toggled()
+      // A check box for a screen reader, named by the row, its tip read after.
+      Accessible.role: Accessible.CheckBox
+      Accessible.name: switchRow.title
+      Accessible.description: switchRow.tip
+      Accessible.checkable: true
+      Accessible.checked: rowSwitch.checked
+      Accessible.onToggleAction: if (!("accessibleName" in rowSwitch) && switchRow.allowed) switchRow.toggled()
+      Accessible.onPressAction: if (!("accessibleName" in rowSwitch) && switchRow.allowed) switchRow.toggled()
     }
   }
 
