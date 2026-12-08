@@ -19,7 +19,9 @@
 # --collect makes systemd forget the unit the moment it exits, so nothing has
 # to be reset before the next launch; --property=ExitType=cgroup keeps the
 # unit alive until every process it forked is gone, which is what makes
-# is-active a usable "the session is over" signal. The environment
+# is-active a usable "the session is over" signal. WLOG_LEVEL=INFO makes
+# xfreerdp log why a session ended (at its default, WARN, a disconnect leaves
+# no line), so the journal launch-result.sh reads says what happened. The environment
 # (WAYLAND_DISPLAY, HYPRLAND_INSTANCE_SIGNATURE, DISPLAY) is already in the
 # user manager because uwsm imports it there, and `launch` needs all three.
 #
@@ -35,7 +37,7 @@ export LC_ALL=C
 unit=omawin-launch
 
 message=$(/usr/bin/systemd-run --user "--unit=$unit" --collect --quiet \
-  --property=ExitType=cgroup \
+  --property=ExitType=cgroup --setenv=WLOG_LEVEL=INFO \
   -- /usr/bin/omarchy-windows-vm launch -k 2>&1 | /usr/bin/head -c 2048)
 status=$?
 

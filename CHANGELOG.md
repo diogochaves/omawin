@@ -5,6 +5,12 @@ chaves.omawin` brings you the latest.
 
 ## Unreleased
 
+### Changed
+
+- **The journal says why a Windows session ended.** The RDP client now logs
+  its disconnects and reconnects, so `journalctl --user -u omawin-launch`
+  (and the failed card) has the reason, not just that it ended.
+
 ## 0.6.0 — 2026-10-21
 
 ### Fixed

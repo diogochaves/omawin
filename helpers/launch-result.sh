@@ -38,7 +38,7 @@
 # For the tests, UNIT_PROPS (the four `show` values, one per line) and
 # UNIT_JOURNAL (the journal text) stand in for systemctl and journalctl.
 #
-# The unit name is a constant, the journal window is the last 60 lines capped
+# The unit name is a constant, the journal window is the last 300 lines capped
 # at 64 KiB, and the line printed is capped at 300 characters: whatever the
 # launcher or xfreerdp wrote, the card gets one bounded line of it.
 
@@ -46,7 +46,9 @@ set -uo pipefail
 export LC_ALL=C
 
 unit=omawin-launch
-lines=60
+# xfreerdp logs at INFO (launch.sh), a few dozen lines a session: enough room
+# that the last run's Started line and its errors stay in the window.
+lines=300
 
 # --- while the unit still exists, systemd's own answer is authoritative -----
 

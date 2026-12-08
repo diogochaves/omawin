@@ -31,7 +31,8 @@ How Omawin works, what it touches, and why. For using it, see the
   `127.0.0.1:3389` and a request to `http://127.0.0.1:8006/` for its status
   code. Nothing leaves the machine.
 - **Runs**: `/usr/bin/omarchy-windows-vm launch -k` inside the transient user
-  unit `omawin-launch` (through `systemd-run --user`, so the RDP session
+  unit `omawin-launch` (through `systemd-run --user`, with
+  `WLOG_LEVEL=INFO` so xfreerdp logs why a session ended, and so the RDP session
   survives a bar reload), `/usr/bin/omarchy-windows-vm stop`,
   `/usr/bin/omarchy-windows-vm install` and `/usr/bin/omarchy-windows-vm remove`
   in Omarchy's floating terminal,
