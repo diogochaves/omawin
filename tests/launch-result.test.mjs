@@ -80,3 +80,47 @@ test('a non-zero exit still reports the launcher\'s last words', () => {
   ]
   assert.equal(launchResult(journal), 'omarchy-windows-vm: refusing an unsafe VM mount anchor')
 })
+
+// helpers/connect.sh (launch.sh connect): its own last line, then systemd's.
+const CONNECT_STARTED = 'Started [systemd-run] /usr/bin/bash /home/u/.config/omarchy/plugins/chaves.omawin/helpers/connect.sh.'
+
+test('a direct connect that cannot reach Windows says so on the card', () => {
+  const message = 'Could not reach Windows on 127.0.0.1:3389. Is it still running, with Remote Desktop on?'
+  assert.equal(launchResult([
+    CONNECT_STARTED,
+    'Connecting to the running Windows VM',
+    '[11:05:56:205] [1136:00000472] [ERROR][com.freerdp.core] - [get_next_addrinfo]: ERRCONNECT_CONNECT_FAILED [0x00020006]',
+    message,
+    'omawin-launch.service: Main process exited, code=exited, status=131/n/a',
+    'omawin-launch.service: Failed with result \'exit-code\'.'
+  ]), message)
+})
+
+test('a direct connect without a saved login says where to set it', () => {
+  const message = 'No saved Windows login in ~/.config/windows/credentials. Set it in Settings › Login.'
+  assert.equal(launchResult([
+    CONNECT_STARTED,
+    message,
+    'omawin-launch.service: Main process exited, code=exited, status=1/FAILURE',
+    'omawin-launch.service: Failed with result \'exit-code\'.'
+  ]), message)
+})
+
+test('a direct connect that ran and closed is ok', () => {
+  assert.equal(launchResult([
+    CONNECT_STARTED,
+    'Connecting to the running Windows VM',
+    '[11:02:04:932] [1025:0000041d] [INFO][com.freerdp.channels.rdpsnd.client] - [rdpsnd_load_device_plugin]: [dynamic] Loaded alsa backend for rdpsnd',
+    'RDP session closed.',
+    'omawin-launch.service: Consumed 3.1s CPU time.'
+  ]), 'ok')
+})
+
+test('a direct connect refused by Windows reports the login, whatever the exit', () => {
+  assert.equal(launchResult([
+    CONNECT_STARTED,
+    '[08:51:55:484] [755246:000b8630] [ERROR][com.freerdp.core] - [nla_recv_pdu]: ERRCONNECT_LOGON_FAILURE [0x00020014]',
+    'Windows rejected the username or password. Check Login, and Update login if you changed it in Windows.',
+    'omawin-launch.service: Main process exited, code=exited, status=132/n/a'
+  ]), REJECTED)
+})
