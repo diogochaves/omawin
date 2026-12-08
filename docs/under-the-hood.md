@@ -108,7 +108,7 @@ of this user (argv `bash …/omarchy-windows-vm launch`, no `-k`) with an
 `xfreerdp3` child, and sends that child SIGTERM, only if its start time is
 still the one it read. The launcher then stops the VM: one dialog, its own.
 If that dialog is dismissed, the launcher exits with QEMU still running, and
-the card says the stop was cancelled. With no launcher waiting, Stop runs
+the card drops the stop and reopens the window (no dialog: `connect.sh`). With no launcher waiting, Stop runs
 `omarchy-windows-vm stop` as before. A paused VM is unpaused first either way.
 
 **Restart** (ready VM only) is that Stop, then, on the first sample with QEMU

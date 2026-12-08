@@ -460,9 +460,10 @@ QtObject {
     if (root.handoverEnded) {
       root.handoverEnded = false
       if (next.pid && root.desired && root.desired.action === "stop") {
+        // Its window is gone (closed for the hand-over): reopen it, which
+        // asks for nothing, so a cancelled Stop leaves things as they were.
         root.restartAfterStop = false
-        root.clearDesired()
-        root.notice("Stop cancelled. Windows is still running; press Connect to open its window.", false)
+        root.launch()
       }
     }
     if (!next.pid) root.handoverPid = 0
@@ -875,8 +876,9 @@ QtObject {
 
   // The launcher the stop was handed to, while it runs. If it exits while
   // QEMU is still there, its own dialog was dismissed (or its `down` failed):
-  // the VM keeps running, with no window, and the card says so at once
-  // rather than waiting out STOP_TIMEOUT and calling it a failed shutdown.
+  // the VM keeps running, its window is reopened, and the card drops the
+  // stop at once rather than waiting out STOP_TIMEOUT and calling it a
+  // failed shutdown.
   property int handoverPid: 0
   property bool handoverEnded: false
 
