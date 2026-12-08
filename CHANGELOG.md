@@ -10,6 +10,9 @@ chaves.omawin` brings you the latest.
 - **The running card shows how fast Windows is using the network:** Net,
   beside CPU, says how much it is downloading and uploading each second
   (`↓1.2M ↑48K`). Like CPU, it is only measured while the card is open.
+- **Restart on the running card** shuts Windows down and starts it again in
+  one press. Without Passwordless actions it asks for your password twice,
+  once for each.
 
 ### Fixed
 
@@ -25,6 +28,9 @@ chaves.omawin` brings you the latest.
 
 ### Changed
 
+- **The running card's buttons are regrouped:** Connect and Shared folder,
+  the things you open, share the top row; Pause, Restart and Stop, the VM's
+  power, the row under it.
 - **Connect and Resume no longer ask for your password when Windows is
   already running.** Connect used to go through Omarchy's launcher, which
   asks to start the VM even when it is up; it now opens the Windows window
@@ -32,7 +38,6 @@ chaves.omawin` brings you the latest.
   of twice. Without a saved login, the card says so instead of connecting.
 - **Cancelling Pause's password prompt reopens the Windows window.** Pause
   closes the window before it asks; it used to leave you to press Connect.
-
 - **The journal says why a Windows session ended.** The RDP client now logs
   its disconnects and reconnects, so `journalctl --user -u omawin-launch`
   (and the failed card) has the reason, not just that it ended.

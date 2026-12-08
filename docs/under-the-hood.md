@@ -106,6 +106,12 @@ If that dialog is dismissed, the launcher exits with QEMU still running, and
 the card says the stop was cancelled. With no launcher waiting, Stop runs
 `omarchy-windows-vm stop` as before. A paused VM is unpaused first either way.
 
+**Restart** (ready VM only) is that Stop, then, on the first sample with QEMU
+gone, Start (`launch -k`), with the card at stopping, then starting. Without
+the polkit rule it asks twice, once for each. The Start only follows while
+the stop is still the card's transient: a dismissed or failed stop, or one
+that timed out, drops it, and so does QEMU going any other way.
+
 ## Pause and Resume
 
 Pause is `docker pause`: a cgroup freeze, so the guest stops using CPU but

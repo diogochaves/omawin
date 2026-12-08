@@ -204,7 +204,7 @@ const EXPECTED = {
   'stopped': ['start', 'shared', 'tune', 'remove', 'backup'],
   'starting': ['shared'],
   'booting': ['stop', 'web', 'shared'],
-  'ready': ['connect', 'stop', 'pause', 'web', 'shared'],
+  'ready': ['connect', 'stop', 'restart', 'pause', 'web', 'shared'],
   'paused': ['stop', 'resume', 'shared'],
   'stopping': ['shared']
 }
@@ -737,4 +737,22 @@ test('shortRate keeps a rate to a few characters', () => {
 test('parseUsage reads the network counters too', () => {
   assert.deepEqual(State.parseUsage('cpu=1 used=2 rx=3 tx=4'), { cpu: 1, used: 2, rx: 3, tx: 4 })
   assert.deepEqual(State.parseUsage('cpu= used=2 rx= tx='), { cpu: 0, used: 2, rx: 0, tx: 0 })
+})
+
+test('a Restart starts once QEMU has gone under its own stop, and not otherwise', () => {
+  const now = 1_000_000
+  const stopping = { action: 'stop', since: now - 20_000, failed: '' }
+  assert.equal(State.restartDue(true, stopping, 4242, 0, now), true)
+  assert.equal(State.restartDue(false, stopping, 4242, 0, now), false, 'no Restart pending')
+  assert.equal(State.restartDue(true, stopping, 4242, 4242, now), false, 'QEMU still there')
+  assert.equal(State.restartDue(true, stopping, 0, 0, now), false, 'it was already gone')
+  assert.equal(State.restartDue(true, { action: null, since: 0, failed: '' }, 4242, 0, now), false, 'stop cancelled')
+  assert.equal(State.restartDue(true, { action: null, since: 0, failed: 'denied' }, 4242, 0, now), false, 'stop failed')
+  assert.equal(State.restartDue(true, { ...stopping, since: now - State.STOP_TIMEOUT }, 4242, 0, now), false, 'timed out')
+})
+
+test('Restart is offered on a ready VM only', () => {
+  for (const state of ['stopped', 'starting', 'booting', 'paused', 'stopping', 'not-installed'])
+    assert.equal(State.allowedActions(state, {}, state).restart, false, state)
+  assert.equal(State.allowedActions('ready', {}, 'ready').restart, true)
 })

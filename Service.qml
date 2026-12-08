@@ -409,12 +409,15 @@ QtObject {
     var moved = (!!next.pid !== !!previous.pid)
       || (next.frozen !== previous.frozen && !stopping)
       || (next.installed !== previous.installed)
+    // Restart's Start, decided on the transient as it was before this sample.
+    var restartNow = State.restartDue(root.restartAfterStop, root.desired, previous.pid, next.pid, Date.now())
     if (moved) root.clearDesired()
     // A handed-over stop whose launcher is gone: QEMU still being there means
     // the launcher's own dialog was dismissed (see handoverProc).
     if (root.handoverEnded) {
       root.handoverEnded = false
       if (next.pid && root.desired && root.desired.action === "stop") {
+        root.restartAfterStop = false
         root.clearDesired()
         root.notice("Stop cancelled. Windows is still running; press Connect to open its window.", false)
       }
@@ -438,6 +441,13 @@ QtObject {
 
     root.nowMs = Date.now()
     root.updateCache(root.nowMs)
+    // QEMU has gone under a Restart's stop: now its Start. Whatever else
+    // made QEMU go (a timed-out stop, Windows shut down from inside), a
+    // pending Restart ends there.
+    if (restartNow) {
+      root.restartAfterStop = false
+      root.startNow()
+    } else if (root.restartAfterStop && !next.pid) root.restartAfterStop = false
     // What memory is free only matters to a stopped VM about to start, and
     // only while someone is looking at the card.
     if (root.panelOpen && root.state === "stopped") root.readMemory()
@@ -599,6 +609,7 @@ QtObject {
   function fail(text) {
     var message = root.plain(text).replace(/^\s+|\s+$/g, "")
     if (message === "") return
+    root.restartAfterStop = false
     root.desired = { action: null, since: 0, failed: message }
     root.launching = false
     root.nowMs = Date.now()
@@ -638,6 +649,11 @@ QtObject {
 
   function start() {
     if (root.busy) return
+    root.startNow()
+  }
+
+  // Start without the busy guard, for Restart's second half (see applySample).
+  function startNow() {
     root.clearNotice()
     root.setDesired("start")
     root.launching = true
@@ -774,6 +790,21 @@ QtObject {
     root.stopNow()
   }
 
+  // Restart: Stop (handed over to a waiting launcher like any Stop), and once
+  // QEMU has gone, Start. Only offered on a ready VM, so there is no pause to
+  // undo. Without the polkit rule it asks twice, once for each half. A stop
+  // that is cancelled, fails or times out drops the Start with it: the flag
+  // only fires while that stop is still the transient (State.restartDue).
+  property bool restartAfterStop: false
+
+  function restart() {
+    if (root.busy || root.sample.frozen) return
+    root.clearNotice()
+    root.setDesired("stop")
+    root.restartAfterStop = true
+    root.stopNow()
+  }
+
   // The stop itself, on a VM that is not frozen. A launcher from Omarchy's
   // own entry (`launch` with no -k) may be waiting on its RDP window to stop
   // the VM when it closes; stopping underneath it would mean its `down` asks
@@ -829,6 +860,7 @@ QtObject {
     stderr: StdioCollector { id: stopErr; waitForEnd: true }
     onExited: function (code) {
       if (code !== 0) {
+        root.restartAfterStop = false
         var message = root.lastLine(stopErr.text)
         if (root.dismissed(message)) root.clearDesired()
         else root.fail(message || "omarchy-windows-vm stop exited with status " + code)

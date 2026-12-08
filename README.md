@@ -101,11 +101,11 @@ o.bind("SUPER + ALT + W", "Windows VM", "omarchy-shell chaves.omawin primary")
   If Windows still hasn't answered on RDP after 2½ minutes, the glyph stops
   breathing and turns yellow, and the card says what may be blocking it.
 - **Ready**: Connect opens the Windows window, signed in, with no password
-  prompt. Pause, Stop,
-  Shared folder. CPU shows how busy Windows is right now, and Net how fast
-  it is downloading and uploading. A second after
-  the window opens, Omawin makes sure Windows has taken its size; if it
-  already had, the screen blinks once.
+  prompt, beside Shared folder; underneath, Pause, Restart and Stop.
+  Restart shuts Windows down and starts it again. CPU shows how busy
+  Windows is right now, and Net how fast it is downloading and uploading.
+  A second after the window opens, Omawin makes sure Windows has taken its
+  size; if it already had, the screen blinks once.
 - **Paused**: frozen in memory, using no CPU but still holding all of its
   RAM. Resume picks up where it left off and reopens the window; only Stop
   gives the RAM back.

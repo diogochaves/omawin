@@ -172,6 +172,7 @@ Panel {
   readonly property string playGlyph: ""
   readonly property string pauseGlyph: ""
   readonly property string stopGlyph: ""
+  readonly property string restartGlyph: ""   // an arrow turning clockwise
   readonly property string linkGlyph: ""
   readonly property string globeGlyph: ""
   readonly property string folderGlyph: ""
@@ -1296,11 +1297,11 @@ Panel {
             }
           }
 
-          // ready
+          // ready: what you open on top, the VM's power underneath.
           ActionRow {
             id: readyRow
             visible: root.stateFace === "ready"
-            cells: 1
+            cells: 2
             ActionButton {
               width: readyRow.cellWidth
               iconText: root.linkGlyph
@@ -1308,6 +1309,13 @@ Panel {
               primary: true
               allowed: root.can("connect")
               onClicked: service.connect()
+            }
+            ActionButton {
+              width: readyRow.cellWidth
+              iconText: root.folderGlyph
+              text: "Shared folder"
+              allowed: root.can("shared")
+              onClicked: service.openShared()
             }
           }
 
@@ -1325,17 +1333,18 @@ Panel {
             }
             ActionButton {
               width: readyRow2.cellWidth
+              iconText: root.restartGlyph
+              text: "Restart"
+              tooltipText: "Shut Windows down and start it again"
+              allowed: root.can("restart")
+              onClicked: service.restart()
+            }
+            ActionButton {
+              width: readyRow2.cellWidth
               iconText: root.stopGlyph
               text: "Stop"
               allowed: root.can("stop")
               onClicked: service.stop()
-            }
-            ActionButton {
-              width: readyRow2.cellWidth
-              iconText: root.folderGlyph
-              text: "Shared folder"
-              allowed: root.can("shared")
-              onClicked: service.openShared()
             }
           }
 
