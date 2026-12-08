@@ -30,10 +30,16 @@ How Omawin works, what it touches, and why. For using it, see the
 - **Network**: loopback only. A 19-byte X.224 Connection Request to
   `127.0.0.1:3389` and a request to `http://127.0.0.1:8006/` for its status
   code. Nothing leaves the machine.
-- **Runs**: `/usr/bin/omarchy-windows-vm launch -k` inside the transient user
-  unit `omawin-launch` (through `systemd-run --user`, with
-  `WLOG_LEVEL=INFO` so xfreerdp logs why a session ended, and so the RDP session
-  survives a bar reload), `/usr/bin/omarchy-windows-vm stop`,
+- **Runs**: for Start, `/usr/bin/omarchy-windows-vm launch -k`, and for
+  Connect, Resume and a cancelled Pause on a running VM, `helpers/connect.sh`
+  (`/usr/bin/xfreerdp3 /args-from:fd:3` with the launcher's own flags, the
+  login read from `~/.config/windows/credentials` and passed on the file
+  descriptor, the focused monitor's scale from `hyprctl monitors -j`, and
+  `~/.config/windows/krb5.conf` written as the launcher writes it when
+  missing; no `up_wait`, so no dialog), each inside the transient user unit
+  `omawin-launch` (through `systemd-run --user`, with `WLOG_LEVEL=INFO` so
+  xfreerdp logs why a session ended, and so the RDP session survives a bar
+  reload), `/usr/bin/omarchy-windows-vm stop`,
   `/usr/bin/omarchy-windows-vm install` and `/usr/bin/omarchy-windows-vm remove`
   in Omarchy's floating terminal,
   `/usr/bin/pkexec /usr/bin/docker pause|unpause omarchy-windows`,
@@ -91,11 +97,12 @@ server too, so an open session would sit on a frozen picture until its
 connection timed out, and every click made on it meanwhile would be queued
 and delivered to Windows on resume. So Pause stops the `omawin-launch` unit
 (the launcher exits cleanly, the VM keeps running), then freezes. Resume
-unfreezes and reopens the window in one press; Connect does the same from a
-paused state whose window was already closed. Without the polkit rule the
-authentication dialog only comes after the window has closed; cancelling it
-leaves the VM running, and the card says so and points at Connect (reopening
-the window by itself would mean a second dialog straight away).
+unfreezes and reopens the window in one press, with one dialog (the unpause's)
+without the polkit rule: the window opens directly, through
+`helpers/connect.sh`. Connect does the same from a paused state whose window
+was already closed. Without the polkit rule the authentication dialog only
+comes after the window has closed; cancelling it leaves the VM running, and
+the window opens again by itself, with no dialog.
 
 **Stop on a paused VM unpauses it first.** `docker compose down` would send
 SIGTERM to a frozen process, wait out the full two-minute grace period and

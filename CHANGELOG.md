@@ -7,6 +7,14 @@ chaves.omawin` brings you the latest.
 
 ### Changed
 
+- **Connect and Resume no longer ask for your password when Windows is
+  already running.** Connect used to go through Omarchy's launcher, which
+  asks to start the VM even when it is up; it now opens the Windows window
+  directly with your saved login. Resume asks once, for the unpause, instead
+  of twice. Without a saved login, the card says so instead of connecting.
+- **Cancelling Pause's password prompt reopens the Windows window.** Pause
+  closes the window before it asks; it used to leave you to press Connect.
+
 - **The journal says why a Windows session ended.** The RDP client now logs
   its disconnects and reconnects, so `journalctl --user -u omawin-launch`
   (and the failed card) has the reason, not just that it ended.

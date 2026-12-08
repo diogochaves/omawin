@@ -42,7 +42,8 @@ omarchy bar move chaves.omawin --section tray
 ```
 
 Start, Stop, Pause and Resume ask for your password each time until you turn
-on **Passwordless actions** in the card's Settings. Tune and Login's Change…
+on **Passwordless actions** in the card's Settings. Connect never asks: it
+only opens the window to a VM that is already up. Tune and Login's Change…
 always ask.
 
 **Update** with `omarchy plugin update chaves.omawin`.
@@ -99,7 +100,8 @@ o.bind("SUPER + ALT + W", "Windows VM", "omarchy-shell chaves.omawin primary")
   asks for its password there, **Copy password** has it.
   If Windows still hasn't answered on RDP after 2½ minutes, the glyph stops
   breathing and turns yellow, and the card says what may be blocking it.
-- **Ready**: Connect opens the Windows window, signed in. Pause, Stop,
+- **Ready**: Connect opens the Windows window, signed in, with no password
+  prompt. Pause, Stop,
   Shared folder. CPU shows how busy Windows is right now. A second after
   the window opens, Omawin makes sure Windows has taken its size; if it
   already had, the screen blinks once.
@@ -225,7 +227,8 @@ again. The password is the account's password, not its PIN.
   `~/.config/windows/credentials`, and the RDP and web viewer ports on
   `127.0.0.1`. Nothing leaves the machine.
 - **Runs**: Omarchy's `omarchy-windows-vm` for start, stop, install and
-  remove (the last two in a terminal), and
+  remove (the last two in a terminal), FreeRDP's `xfreerdp3` with the
+  launcher's own settings to connect to a VM that is already up, and
   `pkexec docker pause|unpause omarchy-windows`, and `hyprctl` and `xprop`
   to bring the Windows window forward and make Windows fill it after a
   connect. Tune and Login's Change…

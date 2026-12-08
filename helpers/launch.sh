@@ -1,6 +1,11 @@
 #!/bin/bash
 # Starts (or reconnects to) the Omarchy Windows VM for chaves.omawin.
 #
+#   helpers/launch.sh [start]   `omarchy-windows-vm launch -k`: starts the VM if
+#                               needed (its pkexec up_wait), then the RDP window
+#   helpers/launch.sh connect   helpers/connect.sh: only the RDP window, for a
+#                               VM that is already running, with no dialog
+#
 # `omarchy-windows-vm launch -k` blocks for the whole RDP session: it runs
 # `priv up_wait` and then keeps xfreerdp3 in the foreground. It must therefore
 # NOT be a child of the bar — a shell reload would take the RDP window with
@@ -36,9 +41,18 @@ export LC_ALL=C
 
 unit=omawin-launch
 
+case ${1:-start} in
+start) run=(/usr/bin/omarchy-windows-vm launch -k) ;;
+connect) run=(/usr/bin/bash "${BASH_SOURCE[0]%/*}/connect.sh") ;;
+*)
+  echo "usage: launch.sh [start|connect]"
+  exit 1
+  ;;
+esac
+
 message=$(/usr/bin/systemd-run --user "--unit=$unit" --collect --quiet \
   --property=ExitType=cgroup --setenv=WLOG_LEVEL=INFO \
-  -- /usr/bin/omarchy-windows-vm launch -k 2>&1 | /usr/bin/head -c 2048)
+  -- "${run[@]}" 2>&1 | /usr/bin/head -c 2048)
 status=$?
 
 if [[ $status -eq 0 ]]; then

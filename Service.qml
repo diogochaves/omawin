@@ -605,9 +605,12 @@ QtObject {
   }
 
   // -------------------------------------------------------------- the launch
-  // Start and Connect are the same command: `launch -k` runs `priv up_wait`,
-  // which sees a running container and skips straight to xfreerdp3. The only
-  // difference is the transient — Start expects QEMU to appear, Connect does
+  // Start and Connect both open the RDP window in the omawin-launch unit, but
+  // not the same way. Start runs `launch -k`, whose `priv up_wait` brings the
+  // VM up (a pkexec dialog without the polkit rule) and then xfreerdp3.
+  // Connect, on a VM that is already ready, runs helpers/connect.sh: the same
+  // xfreerdp3 with the same flags and the saved login, and no up_wait, so no
+  // dialog just to reconnect. Start also expects QEMU to appear, Connect does
   // not — but both must be able to land in `failed`, so Connect records
   // `launching` instead.
 
@@ -622,6 +625,7 @@ QtObject {
     root.clearNotice()
     root.setDesired("start")
     root.launching = true
+    launchProc.mode = "start"
     launchProc.running = true
   }
 
@@ -640,15 +644,20 @@ QtObject {
   // resumeProc.running -> false logged only after it. Nothing else can be in
   // flight there: resume() checked `busy` when it was pressed and only the
   // unpause has run since.
+  // It only ever reconnects (Connect on a ready VM, Resume, a cancelled
+  // Pause), so it opens the window directly, with no dialog.
   function launch() {
     root.clearDesired()
     root.clearNotice()
     root.launching = true
+    launchProc.mode = "connect"
     launchProc.running = true
   }
 
   property Process launchProc: Process {
-    command: ["/usr/bin/bash", root.helpers + "/launch.sh"]
+    // "start" or "connect", the two modes of helpers/launch.sh.
+    property string mode: "start"
+    command: ["/usr/bin/bash", root.helpers + "/launch.sh", mode]
     stdout: StdioCollector { id: launchOut; waitForEnd: true }
     onExited: function (code) {
       var message = root.lastLine(launchOut.text)
@@ -681,9 +690,9 @@ QtObject {
   // by one is-active per sample while QEMU runs, so a session that predates
   // a bar reload (or was started from a terminal) is picked up within 5 s.
   property bool sessionOpen: false
-  // A window that has just opened answers whatever the banner still says
-  // ("Pause cancelled … press Connect"), however it was opened. The other
-  // notices belong to a stopped VM and are gone by now anyway.
+  // A window that has just opened answers whatever the banner still says,
+  // however it was opened. The other notices belong to a stopped VM and are
+  // gone by now anyway.
   onSessionOpenChanged: if (root.sessionOpen) root.clearNotice()
 
   property Timer unitTimer: Timer {
@@ -839,8 +848,8 @@ QtObject {
   // Resume unfreezes and then reopens the RDP window, because Pause closed it:
   // "Resume" that left the user staring at no window and needing Connect too
   // was the confusing half of the pause cycle. The reconnect is the same
-  // launch unit Connect uses; up_wait sees the container already running and
-  // goes straight to xfreerdp. It is started through launch(), not connect():
+  // launch unit Connect uses, opened directly (helpers/connect.sh), so Resume
+  // asks once, for the unpause, and not again. It is started through launch(), not connect():
   // see the note there. (A Resume that is really the first half of a Stop,
   // stopAfterResume, reopens nothing — it stops instead.)
   function resume() {
@@ -854,11 +863,9 @@ QtObject {
   property bool reconnectAfterResume: false
   // Pause had to close the RDP window before freezing (a frozen guest would
   // hang the client). Without the polkit rule the dialog only comes after
-  // that, so a dismissed one leaves the VM running with no window. It is not
-  // reopened for the user: without the rule that is a second dialog (launch's
-  // own pkexec up_wait) right after they said no, and a "Failed to start"
-  // notification from the launcher if they say no again. The card says what
-  // happened and Connect is one click.
+  // that, so a dismissed one leaves the VM running with no window. It is
+  // reopened at once: a reconnect asks for nothing (helpers/connect.sh), so
+  // cancelling the Pause puts things back as they were.
   property bool pauseClosedWindow: false
 
   property Process pauseProc: Process {
@@ -872,9 +879,10 @@ QtObject {
         var message = root.lastLine(pauseErr.text)
         if (root.dismissed(message)) {
           root.clearDesired()
-          if (closedWindow)
-            // The warning colour: nothing was paused, and the window is gone.
-            root.notice("Pause cancelled. The VM is still running; press Connect to reopen the window.", false)
+          if (closedWindow) {
+            root.launch()
+            return
+          }
         } else root.fail(message || "docker pause exited with status " + code)
       }
       root.refresh()
