@@ -41,9 +41,16 @@ export LC_ALL=C
 
 unit=omawin-launch
 
+# Start puts helpers/shim first on the launcher's PATH: its xfreerdp3 adds
+# auto-reconnect to the launcher's own arguments (see that file).
+here=${BASH_SOURCE[0]%/*}
+env=()
 case ${1:-start} in
-start) run=(/usr/bin/omarchy-windows-vm launch -k) ;;
-connect) run=(/usr/bin/bash "${BASH_SOURCE[0]%/*}/connect.sh") ;;
+start)
+  run=(/usr/bin/omarchy-windows-vm launch -k)
+  env=("--setenv=PATH=$here/shim:${PATH:-/usr/bin}")
+  ;;
+connect) run=(/usr/bin/bash "$here/connect.sh") ;;
 *)
   echo "usage: launch.sh [start|connect]"
   exit 1
@@ -51,7 +58,7 @@ connect) run=(/usr/bin/bash "${BASH_SOURCE[0]%/*}/connect.sh") ;;
 esac
 
 message=$(/usr/bin/systemd-run --user "--unit=$unit" --collect --quiet \
-  --property=ExitType=cgroup --setenv=WLOG_LEVEL=INFO \
+  --property=ExitType=cgroup --setenv=WLOG_LEVEL=INFO "${env[@]}" \
   -- "${run[@]}" 2>&1 | /usr/bin/head -c 2048)
 status=$?
 

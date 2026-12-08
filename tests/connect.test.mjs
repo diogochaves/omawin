@@ -37,11 +37,12 @@ const FLAGS = [
   '/cert:ignore', '/title:Windows VM - Omarchy', '/dynamic-resolution', '/gfx:AVC444',
   '/floatbar:sticky:off,default:visible,show:fullscreen'
 ]
+const RECONNECT = ['/auto-reconnect', '/auto-reconnect-max-retries:5']
 
 test('connect sends the launcher\'s flags with the saved login', () => {
   const r = connect(LOGIN)
   assert.equal(r.code, 0)
-  assert.deepEqual(r.lines, ['/u:chaves', '/p:***', ...FLAGS])
+  assert.deepEqual(r.lines, ['/u:chaves', '/p:***', ...FLAGS, ...RECONNECT])
 })
 
 test('connect never prints the password, even one with an = in it', () => {
@@ -50,11 +51,12 @@ test('connect never prints the password, even one with an = in it', () => {
 })
 
 test('connect scales like the launcher: 140 from 130 %, 180 from 170 %', () => {
-  assert.equal(connect(LOGIN, { scale: '1.25' }).lines.at(-1), FLAGS.at(-1))
-  assert.equal(connect(LOGIN, { scale: '1.3' }).lines.at(-1), '/scale:140')
-  assert.equal(connect(LOGIN, { scale: '1.6' }).lines.at(-1), '/scale:140')
-  assert.equal(connect(LOGIN, { scale: '2' }).lines.at(-1), '/scale:180')
-  assert.equal(connect(LOGIN, { scale: 'garbage' }).lines.at(-1), FLAGS.at(-1))
+  const scaleOf = scale => connect(LOGIN, { scale }).lines.at(-3)
+  assert.equal(scaleOf('1.25'), FLAGS.at(-1))
+  assert.equal(scaleOf('1.3'), '/scale:140')
+  assert.equal(scaleOf('1.6'), '/scale:140')
+  assert.equal(scaleOf('2'), '/scale:180')
+  assert.equal(scaleOf('garbage'), FLAGS.at(-1))
 })
 
 test('connect refuses without a saved login, and never tries the image defaults', () => {

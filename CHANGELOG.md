@@ -5,6 +5,14 @@ chaves.omawin` brings you the latest.
 
 ## Unreleased
 
+### Fixed
+
+- **The Windows window reconnects when the connection drops,** instead of
+  closing while Windows is fine. The link to the VM goes through Docker's
+  port forwarding, and when that broke, the window closed with "Network
+  disconnect!" in the log. It now tries again up to five times, whether you
+  opened it with Start, Connect or Resume.
+
 ### Changed
 
 - **Connect and Resume no longer ask for your password when Windows is

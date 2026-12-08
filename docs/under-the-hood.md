@@ -30,13 +30,18 @@ How Omawin works, what it touches, and why. For using it, see the
 - **Network**: loopback only. A 19-byte X.224 Connection Request to
   `127.0.0.1:3389` and a request to `http://127.0.0.1:8006/` for its status
   code. Nothing leaves the machine.
-- **Runs**: for Start, `/usr/bin/omarchy-windows-vm launch -k`, and for
+- **Runs**: for Start, `/usr/bin/omarchy-windows-vm launch -k` with
+  `helpers/shim` first on its `PATH` (its `xfreerdp3` reads the arguments
+  the launcher pipes in, adds `/auto-reconnect /auto-reconnect-max-retries:5`
+  and hands them to `/usr/bin/xfreerdp3` on a file descriptor; any other call
+  goes through untouched), and for
   Connect, Resume and a cancelled Pause on a running VM, `helpers/connect.sh`
   (`/usr/bin/xfreerdp3 /args-from:fd:3` with the launcher's own flags, the
   login read from `~/.config/windows/credentials` and passed on the file
   descriptor, the focused monitor's scale from `hyprctl monitors -j`, and
   `~/.config/windows/krb5.conf` written as the launcher writes it when
-  missing; no `up_wait`, so no dialog), each inside the transient user unit
+  missing, plus the same two auto-reconnect flags; no `up_wait`, so no
+  dialog), each inside the transient user unit
   `omawin-launch` (through `systemd-run --user`, with `WLOG_LEVEL=INFO` so
   xfreerdp logs why a session ended, and so the RDP session survives a bar
   reload), `/usr/bin/omarchy-windows-vm stop`,

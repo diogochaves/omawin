@@ -104,6 +104,9 @@ args=(
   /floatbar:sticky:off,default:visible,show:fullscreen
 )
 [[ -n $rdp_scale ]] && args+=("$rdp_scale")
+# Plus FreeRDP's auto-reconnect, as helpers/shim/xfreerdp3 adds for Start:
+# when Docker's port forward drops, the window reconnects instead of closing.
+args+=(/auto-reconnect /auto-reconnect-max-retries:5)
 
 if [[ -v CONNECT_DRY_RUN ]]; then
   for a in "${args[@]}"; do

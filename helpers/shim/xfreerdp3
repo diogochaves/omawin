@@ -1,0 +1,56 @@
+#!/bin/bash
+# Stands in for xfreerdp3 on the PATH of `omarchy-windows-vm launch -k` when
+# chaves.omawin starts the VM (helpers/launch.sh start puts this folder first
+# on the unit's PATH), to add FreeRDP's auto-reconnect: the RDP connection
+# runs through Docker's port forward, and when that drops, FreeRDP logs
+# "Network disconnect!" and closes the window although Windows is fine.
+# helpers/connect.sh adds the same two flags for Connect.
+#
+# The launcher pipes its arguments in, one per line, with `xfreerdp3
+# /args-from:stdin` as the only argument (FreeRDP refuses /args-from next to
+# anything else), and they include /p:<password>. So the lines are read from
+# stdin, the flags added after them, and the whole list handed to the real
+# client on a file descriptor: it never reaches a command line, here or there.
+# Any other call goes through unchanged, as does a list that already asks for
+# auto-reconnect (should Omarchy add it one day).
+#
+# Only the unprivileged RDP client is wrapped: the launcher runs pkexec by
+# absolute path, and as root it resets PATH, so nothing privileged sees this.
+
+#
+# SHIM_DRY_RUN, for the tests: print what the real client would get (the
+# argv, then the fd's lines, the password as ***) instead of starting it.
+
+real=/usr/bin/xfreerdp3
+flags=(/auto-reconnect /auto-reconnect-max-retries:5)
+
+run() { # the real client with "$@" as argv and, after --, the fd's lines
+  local argv=() fd=()
+  while (($#)) && [[ $1 != -- ]]; do argv+=("$1"); shift; done
+  (($#)) && { shift; fd=("$@"); }
+  if [[ -v SHIM_DRY_RUN ]]; then
+    printf 'argv %s\n' "${argv[@]}"
+    for line in "${fd[@]}"; do
+      [[ $line == /p:* ]] && line='/p:***'
+      printf 'fd %s\n' "$line"
+    done
+    exit 0
+  fi
+  # A here-string, not a process substitution: exec would leave the writer
+  # unreaped, a zombie for the whole session.
+  if ((${#fd[@]})); then
+    exec "$real" "${argv[@]}" 3<<<"$(printf '%s\n' "${fd[@]}")"
+  fi
+  exec "$real" "${argv[@]}"
+}
+
+[[ $# -eq 1 && $1 == /args-from:stdin ]] || run "$@"
+
+lines=()
+while IFS= read -r line || [[ -n $line ]]; do
+  lines+=("$line")
+done
+for line in "${lines[@]}"; do
+  [[ $line == [/+-]auto-reconnect* ]] && run /args-from:fd:3 -- "${lines[@]}"
+done
+run /args-from:fd:3 -- "${lines[@]}" "${flags[@]}"
