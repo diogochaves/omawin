@@ -77,9 +77,9 @@ How Omawin works, what it touches, and why. For using it, see the
 - **Writes**: `$XDG_STATE_HOME/omawin/state.json` (see [Cache](#cache)),
   `$XDG_STATE_HOME/omawin/settings.json` (`{"hideWhenStopped": true}`, the
   one setting the card keeps itself; Settings › Hide when stopped writes it,
-  and while it is on and a key is bound, the glyph's `visible` is false on a
-  stopped VM with the card closed, and `bindings.lua` is read again every
-  minute so a removed key brings the glyph back),
+  and while it is on, the glyph's `visible` is false on a stopped VM with
+  the card closed; Omarchy's Windows launcher entry, which its install
+  always writes, is the way in),
   `~/.config/windows/credentials` when you save a new login (rewritten
   atomically, 0600, exactly as `omarchy-windows-vm` writes it),
   `<name>.bak-<date>` beside the VM's real folder (`~/.windows.bak-<date>`,

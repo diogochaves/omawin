@@ -1913,15 +1913,14 @@ Panel {
           }
 
           // A plain on/off, so a switch on the row itself: there is no more
-          // to say than the tip. Without a key there would be no way back in
-          // to a hidden glyph, so the switch waits for one.
+          // to say than the tip, which names the ways in with the glyph gone:
+          // Omarchy's menu always, the key when one is bound.
           SwitchRow {
             title: "Hide when stopped"
-            tip: service.keyText !== ""
-              ? "The glyph leaves the bar while Windows is off. " + service.keyText.replace(/ \+ /g, " ") + " still starts it."
-              : "Set a key binding first: with the glyph gone, the key is how you start Windows."
+            tip: "The glyph leaves the bar while Windows is off. Start it from Omarchy's menu (Windows)"
+              + (service.keyText !== "" ? " or with " + service.keyText.replace(/ \+ /g, " ") : "") + "."
             checked: service.hideWhenStopped
-            allowed: service.keyText !== "" || service.hideWhenStopped
+            allowed: true
             onToggled: service.setHideWhenStopped(!service.hideWhenStopped)
           }
 

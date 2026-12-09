@@ -129,9 +129,9 @@ o.bind("SUPER + ALT + W", "Windows VM", "omarchy-shell chaves.omawin primary")
 - **Settings** (the gear) is a list: Tune, Login, Backups, Clean shutdown,
   Passwordless actions, Key binding, Hide when stopped and Remove VM…, each
   with its current value and a line on what it does. **Hide when stopped**
-  takes the glyph out of the bar while Windows is off; your key still starts
-  it, and the glyph is back as soon as it runs. It needs a key binding, the
-  one way in while the glyph is gone. **Passwordless actions** is a polkit rule
+  takes the glyph out of the bar while Windows is off; Omarchy's menu
+  (Windows) or your key still starts it, and the glyph is back as soon as it
+  runs. **Passwordless actions** is a polkit rule
   that lets Start, Stop, Pause and Resume run without a dialog, for you only.
   It opens a terminal, shows you the rule and asks before writing it.
 - **Clean shutdown** (in Settings) makes a reboot or power-off wait for

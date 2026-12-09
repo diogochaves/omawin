@@ -771,12 +771,10 @@ test('Restart is offered on a ready VM only', () => {
   assert.equal(State.allowedActions('ready', {}, 'ready').restart, true)
 })
 
-test('Hide when stopped hides the glyph only on a plainly stopped VM, with a key, card closed', () => {
-  const key = 'SUPER + ALT + W'
-  assert.equal(State.barHidden(true, 'stopped', key, false), true)
-  assert.equal(State.barHidden(false, 'stopped', key, false), false, 'switch off')
-  assert.equal(State.barHidden(true, 'stopped', '', false), false, 'no key: no way back in')
-  assert.equal(State.barHidden(true, 'stopped', key, true), false, 'the card is open')
+test('Hide when stopped hides the glyph only on a plainly stopped VM, card closed', () => {
+  assert.equal(State.barHidden(true, 'stopped', false), true, 'no key needed: Omarchy\'s menu starts it')
+  assert.equal(State.barHidden(false, 'stopped', false), false, 'switch off')
+  assert.equal(State.barHidden(true, 'stopped', true), false, 'the card is open')
   for (const state of ['not-installed', 'starting', 'booting', 'ready', 'paused', 'stopping', 'failed'])
-    assert.equal(State.barHidden(true, state, key, false), false, state)
+    assert.equal(State.barHidden(true, state, false), false, state)
 })

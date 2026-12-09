@@ -11,8 +11,8 @@ chaves.omawin` brings you the latest.
   beside CPU, says how much it is downloading and uploading each second
   (`↓1.2M ↑48K`). Like CPU, it is only measured while the card is open.
 - **Settings › Hide when stopped** takes the glyph out of the bar while
-  Windows is off, and brings it back as soon as Windows runs. Your key still
-  starts it, so the switch waits until a key binding is set.
+  Windows is off, and brings it back as soon as Windows runs. Start it from
+  Omarchy's menu (Windows), or with your key if you have one.
 - **Restart on the running card** shuts Windows down and starts it again in
   one press. Without Passwordless actions it asks for your password twice,
   once for each.

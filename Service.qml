@@ -251,17 +251,7 @@ QtObject {
   }
 
   // The glyph steps out of the bar: see State.barHidden.
-  readonly property bool barHidden: State.barHidden(root.hideWhenStopped, root.state, root.keyText, root.panelOpen)
-
-  // While the glyph is out of the bar, the key is the only way in, so a key
-  // removed from bindings.lua must bring the glyph back: read it again now
-  // and then. (With the glyph showing, opening the card reads it.)
-  property Timer keyRecheckTimer: Timer {
-    interval: 60000
-    repeat: true
-    running: root.barHidden
-    onTriggered: root.readKey()
-  }
+  readonly property bool barHidden: State.barHidden(root.hideWhenStopped, root.state, root.panelOpen)
 
   property var cached: null
   // Nothing is written before the file on disk has been read (or found
