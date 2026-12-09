@@ -24,6 +24,9 @@ chaves.omawin` brings you the latest.
   port forwarding, and when that broke, the window closed with "Network
   disconnect!" in the log. It now tries again up to five times, whether you
   opened it with Start, Connect or Resume.
+- **The card stays at stopping until Windows has shut down** when you stop
+  it with its window open. The window closing used to put the card back at
+  ready for the minute or two Windows took to shut down.
 - **Stop asks for your password once, not twice, when Windows was opened
   from Omarchy's menu.** That launcher stops the VM itself when its window
   closes, so Stop now closes the window and lets it, instead of stopping the

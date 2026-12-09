@@ -805,8 +805,9 @@ QtObject {
     onExited: function (code) {
       var text = root.lastLine(resultOut.text)
       root.launching = false
-      if (text === "ok" || text === "" || root.dismissed(text)) root.clearDesired()
-      else root.fail(text)
+      var outcome = State.launchEnded(root.desired, text, root.dismissed(text))
+      if (outcome === "clear") root.clearDesired()
+      else if (outcome === "fail") root.fail(text)
       root.refresh()
     }
   }

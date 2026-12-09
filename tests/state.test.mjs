@@ -751,6 +751,20 @@ test('a Restart starts once QEMU has gone under its own stop, and not otherwise'
   assert.equal(State.restartDue(true, { ...stopping, since: now - State.STOP_TIMEOUT }, 4242, 0, now), false, 'timed out')
 })
 
+test('A window closed by a stop leaves the stop in charge (Restart still starts)', () => {
+  const stopping = { action: 'stop', since: 1, failed: '' }
+  // Restart's Stop closes the window: its "ok" used to clear the stop, so
+  // restartDue never fired and the card went back to ready mid-shutdown.
+  assert.equal(State.launchEnded(stopping, 'ok', false), 'keep')
+  assert.equal(State.launchEnded(stopping, 'Network disconnect!', false), 'keep', 'not a failure either')
+  for (const desired of [{ action: 'start', since: 1, failed: '' }, { action: null, since: 0, failed: '' }]) {
+    assert.equal(State.launchEnded(desired, 'ok', false), 'clear', String(desired.action))
+    assert.equal(State.launchEnded(desired, '', false), 'clear', String(desired.action))
+    assert.equal(State.launchEnded(desired, 'Request dismissed', true), 'clear', String(desired.action))
+    assert.equal(State.launchEnded(desired, 'connection refused', false), 'fail', String(desired.action))
+  }
+})
+
 test('Restart is offered on a ready VM only', () => {
   for (const state of ['stopped', 'starting', 'booting', 'paused', 'stopping', 'not-installed'])
     assert.equal(State.allowedActions(state, {}, state).restart, false, state)

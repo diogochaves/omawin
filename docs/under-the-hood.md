@@ -115,7 +115,10 @@ the card drops the stop and reopens the window (no dialog: `connect.sh`). With n
 gone, Start (`launch -k`), with the card at stopping, then starting. Without
 the polkit rule it asks twice, once for each. The Start only follows while
 the stop is still the card's transient: a dismissed or failed stop, or one
-that timed out, drops it, and so does QEMU going any other way.
+that timed out, drops it, and so does QEMU going any other way. The
+window that Stop closes on the way down ends the `omawin-launch` unit
+mid-stop; that ending belongs to the stop and changes nothing on the card
+(`State.launchEnded`), which stays at stopping until QEMU has gone.
 
 ## Pause and Resume
 
