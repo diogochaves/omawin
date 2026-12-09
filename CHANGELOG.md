@@ -5,6 +5,8 @@ chaves.omawin` brings you the latest.
 
 ## Unreleased
 
+## 0.7.0 — 2026-12-09
+
 ### Added
 
 - **The running card shows how fast Windows is using the network:** Net,
