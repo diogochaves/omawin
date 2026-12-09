@@ -13,7 +13,7 @@ card open on a stopped VM whose cache gives it a shape, a key and a last run:
       $((LS - 5400)) $LS > $H/.local/state/omawin/state.json
     omabox restart-shell
     omabox run -- omarchy-shell chaves.omawin open
-    omabox run -- omarchy-shell chaves.omawin mock "stopped installed=1 docker=active pid= frozen= cores= ram= web=000 cid= started= disk=64G login=chaves" no ""
+    omabox run -- omarchy-shell chaves.omawin mock "installed=1 docker=active pid= frozen= cores= ram= web=000 cid= started= disk=64G login=chaves" no ""
     omabox shot --no-pointer -o stopped.png
 
 Then: python3 docs/cover/compose.py stopped.png (from the repo root).
